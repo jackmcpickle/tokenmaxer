@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.16](https://github.com/jackmcpickle/tokenmaxer/compare/v0.2.15...v0.2.16) (2026-12-22)
+
+### Features
+
+* attribute token usage to the local calendar day it was spent ([#40](https://github.com/jackmcpickle/tokenmaxer/issues/40)) ([635e0f2](https://github.com/jackmcpickle/tokenmaxer/commit/635e0f22b4fa8b02e09d3d55f5775ec5bff5e7d2))
+* **reporter:** add version command and per-command --help ([#49](https://github.com/jackmcpickle/tokenmaxer/issues/49)) ([f7fef3e](https://github.com/jackmcpickle/tokenmaxer/commit/f7fef3e8cfe03a59aff3271d7ca20f9206d45fe2))
+* track Grok Bot as its own source; refresh model pricing ([#50](https://github.com/jackmcpickle/tokenmaxer/issues/50)) ([2a21c76](https://github.com/jackmcpickle/tokenmaxer/commit/2a21c76db537cc5f6d0da05aa745c25cd029e176))
+
+### Bug Fixes
+
+* generate lcov before the CRAP lint rule ([#47](https://github.com/jackmcpickle/tokenmaxer/issues/47)) ([17c3420](https://github.com/jackmcpickle/tokenmaxer/commit/17c3420c16f0bd46ffcc4af288da15410677c3ca))
+* **reporter:** anchor Cursor pagination on time, not offset ([#41](https://github.com/jackmcpickle/tokenmaxer/issues/41)) ([aa6e315](https://github.com/jackmcpickle/tokenmaxer/commit/aa6e3157dd0b7ad1f8bbb276c5d07eeb5a012b15))
+* unblock reporter releases, correct Codex hook, refresh pricing ([#54](https://github.com/jackmcpickle/tokenmaxer/issues/54)) ([b03415d](https://github.com/jackmcpickle/tokenmaxer/commit/b03415d6236dbdb40a9c5a80583e5beac41a4ce6))
+
 ## [0.2.15](https://github.com/jackmcpickle/tokenmaxer/compare/v0.2.14...v0.2.15) (2026-09-10)
 
 ### Features
