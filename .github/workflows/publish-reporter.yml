@@ -6,6 +6,8 @@ on:
     # Only publish when the CLI package itself changes — ignore site/app updates.
     paths:
       - "reporter/**"
+  # Manual retry for when a publish fails after its commit has landed.
+  workflow_dispatch:
 
 concurrency:
   group: publish-reporter
@@ -59,6 +61,10 @@ jobs:
       # prepublishOnly recompiles tokentally.mjs from TypeScript before packing.
       - name: Publish reporter to npm
         working-directory: reporter
+        env:
+          # The version bump edits package.json after install, which trips
+          # `verifyDepsBeforeRun: error` in prepublishOnly. Deps are unchanged.
+          pnpm_config_verify_deps_before_run: "false"
         run: npm publish --access public
 
       - name: Push release commit and tag

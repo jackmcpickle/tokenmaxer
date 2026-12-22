@@ -6,8 +6,9 @@
  * then matched by longest case-insensitive substring, so
  * `claude-opus-4-8-20260101` matches the `claude-opus-4-8` entry.
  *
- * Rates were last refreshed 2026-10-14 against each provider's public price
- * page (the source is noted on each provider block). Where a provider does not
+ * Anthropic, OpenAI and Google rates were last refreshed 2026-12-22, all others
+ * 2026-10-14, against each provider's public price page (the source is noted on
+ * each provider block). Where a provider does not
  * publish a cache-write rate, cacheWrite mirrors the input rate.
  *
  * Limitation: rows are session aggregates, so long-context threshold pricing
@@ -24,7 +25,31 @@ export interface ModelPrice {
 const PRICES: Record<string, ModelPrice> = {
     // Anthropic — Claude (platform.claude.com/docs/en/about-claude/pricing;
     // cacheWrite is the 5m cache-write rate, 1.25x input). Cache reads are
-    // 0.025x input on Fable/Mythos 5.1, 0.05x on Opus/Sonnet 5.5, 0.1x elsewhere.
+    // 0.025x input on Fable/Mythos 5.1+, 0.05x on Opus/Sonnet 5.5+, 0.1x elsewhere.
+    'claude-fable-5-2-fast': {
+        input: 16,
+        output: 80,
+        cacheRead: 0.4,
+        cacheWrite: 20,
+    },
+    'claude-mythos-5-2-fast': {
+        input: 16,
+        output: 80,
+        cacheRead: 0.4,
+        cacheWrite: 20,
+    },
+    'claude-fable-5-2': {
+        input: 8,
+        output: 40,
+        cacheRead: 0.2,
+        cacheWrite: 10,
+    },
+    'claude-mythos-5-2': {
+        input: 8,
+        output: 40,
+        cacheRead: 0.2,
+        cacheWrite: 10,
+    },
     'claude-fable-5-1': {
         input: 10,
         output: 50,
@@ -50,13 +75,19 @@ const PRICES: Record<string, ModelPrice> = {
         cacheWrite: 12.5,
     },
     'claude-fable': {
-        input: 10,
-        output: 50,
-        cacheRead: 0.25,
-        cacheWrite: 12.5,
+        input: 8,
+        output: 40,
+        cacheRead: 0.2,
+        cacheWrite: 10,
     },
     // Fast mode (`speed: "fast"`, first-party API only) is a 2x premium on
-    // Opus 5.5 / Opus 5 / Opus 4.8; cache multipliers stack on top.
+    // Fable/Mythos 5.2, Opus 5.6 / 5.5 / 5 / 4.8; cache multipliers stack on top.
+    'claude-opus-5-6-fast': {
+        input: 8,
+        output: 40,
+        cacheRead: 0.4,
+        cacheWrite: 10,
+    },
     'claude-opus-5-5-fast': {
         input: 8,
         output: 40,
@@ -74,6 +105,12 @@ const PRICES: Record<string, ModelPrice> = {
         output: 50,
         cacheRead: 1,
         cacheWrite: 12.5,
+    },
+    'claude-opus-5-6': {
+        input: 4,
+        output: 20,
+        cacheRead: 0.2,
+        cacheWrite: 5,
     },
     'claude-opus-5-5': {
         input: 4,
@@ -122,6 +159,12 @@ const PRICES: Record<string, ModelPrice> = {
         output: 75,
         cacheRead: 1.5,
         cacheWrite: 18.75,
+    },
+    'claude-sonnet-5-6': {
+        input: 2,
+        output: 10,
+        cacheRead: 0.1,
+        cacheWrite: 2.5,
     },
     'claude-sonnet-5-5': {
         input: 2,
@@ -275,7 +318,12 @@ const PRICES: Record<string, ModelPrice> = {
     // GPT-5.6 / GPT-6 Sol/Terra/Luna/Astra carry explicit cache-write rates
     // (1.25x input). The unsuffixed `gpt-5.6` / `gpt-6` keys are family
     // fallbacks priced at Sol.
-    'gpt-5.6-sol': { input: 4, output: 20, cacheRead: 0.4, cacheWrite: 5 },
+    'gpt-5.6-sol': {
+        input: 5,
+        output: 30,
+        cacheRead: 0.5,
+        cacheWrite: 6.25,
+    },
     'gpt-5.6-terra': {
         input: 2,
         output: 12,
@@ -288,8 +336,37 @@ const PRICES: Record<string, ModelPrice> = {
         cacheRead: 0.02,
         cacheWrite: 0.25,
     },
-    'gpt-5.6': { input: 4, output: 20, cacheRead: 0.4, cacheWrite: 5 },
+    'gpt-5.6': {
+        input: 5,
+        output: 30,
+        cacheRead: 0.5,
+        cacheWrite: 6.25,
+    },
+    'gpt-6.3-astra': {
+        input: 8,
+        output: 40,
+        cacheRead: 0.4,
+        cacheWrite: 10,
+    },
+    'gpt-6.2-astra': {
+        input: 8,
+        output: 40,
+        cacheRead: 0.4,
+        cacheWrite: 10,
+    },
     'gpt-6-astra': { input: 10, output: 50, cacheRead: 1, cacheWrite: 12.5 },
+    'gpt-6.2-sol': {
+        input: 2,
+        output: 10,
+        cacheRead: 0.1,
+        cacheWrite: 2.5,
+    },
+    'gpt-6.1-terra': {
+        input: 1,
+        output: 5,
+        cacheRead: 0.05,
+        cacheWrite: 1.25,
+    },
     'gpt-6.1-sol': { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
     'gpt-6-sol': { input: 2, output: 10, cacheRead: 0.2, cacheWrite: 2.5 },
     'gpt-6-luna': {
@@ -302,7 +379,19 @@ const PRICES: Record<string, ModelPrice> = {
     'gpt-5': { input: 1.25, output: 10, cacheRead: 0.125, cacheWrite: 1.25 },
     'o4-mini': { input: 1.1, output: 4.4, cacheRead: 0.275, cacheWrite: 1.1 },
     o3: { input: 2, output: 8, cacheRead: 0.5, cacheWrite: 2 },
+    'gpt-4.1-mini': {
+        input: 0.4,
+        output: 1.6,
+        cacheRead: 0.1,
+        cacheWrite: 0.4,
+    },
     'gpt-4.1': { input: 2, output: 8, cacheRead: 0.5, cacheWrite: 2 },
+    'gpt-4o-mini': {
+        input: 0.15,
+        output: 0.6,
+        cacheRead: 0.075,
+        cacheWrite: 0.15,
+    },
     'gpt-4o': { input: 2.5, output: 10, cacheRead: 1.25, cacheWrite: 2.5 },
 
     // xAI — Grok (docs.x.ai/docs/models, <200K prompt tier; requests at or
@@ -396,11 +485,40 @@ const PRICES: Record<string, ModelPrice> = {
 
     // Google — Gemini (ai.google.dev/gemini-api/docs/pricing, paid tier,
     // <=200K prompts). Google prices cache storage per hour rather than a
-    // per-token write, so cacheWrite mirrors input. Gemini 4 Argon doubles on
-    // 2026-12-01 and the 3.6/3.8 Flash rates double on 2027-01-01. Retired
-    // ids (gemini-3-pro, 3.5-flash, 3.7-flash) are priced at the model Google
-    // now routes them to.
-    'gemini-4-argon': { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2 },
+    // per-token write, so cacheWrite mirrors input. The 3.6/3.8 Flash
+    // rates double on 2027-01-01, and Gemini 4 cache writes become 1.25x input
+    // on 2027-01-12. Retired ids (gemini-4-argon, 3-pro, 3.5-flash, 3.7-flash)
+    // are priced at the model Google now routes them to.
+    'gemini-4-carbon': {
+        input: 4,
+        output: 20,
+        cacheRead: 0.2,
+        cacheWrite: 4,
+    },
+    'gemini-4-neon': {
+        input: 3,
+        output: 15,
+        cacheRead: 0.15,
+        cacheWrite: 3,
+    },
+    'gemini-4-hydrogen': {
+        input: 1.5,
+        output: 7.5,
+        cacheRead: 0.075,
+        cacheWrite: 1.5,
+    },
+    'gemini-helium': {
+        input: 1.5,
+        output: 7.5,
+        cacheRead: 0.075,
+        cacheWrite: 1.5,
+    },
+    'gemini-4-argon': {
+        input: 4,
+        output: 20,
+        cacheRead: 0.2,
+        cacheWrite: 4,
+    },
     'gemini-3.8-flash': {
         input: 0.75,
         output: 3.75,

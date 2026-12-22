@@ -38,9 +38,11 @@ function snippets(base: string): {
     );
 
     const codex =
-        '[[hooks.session_start]]\n' +
+        '[[hooks.SessionStart]]\n\n' +
+        '[[hooks.SessionStart.hooks]]\n' +
         'type = "command"\n' +
-        'command = "tokenmaxer codex-sessionstart"';
+        'command = "tokenmaxer codex-sessionstart"\n' +
+        'timeout = 30';
 
     const opencode =
         '# add to ~/.bashrc or ~/.zshrc\n' +
@@ -137,11 +139,13 @@ ${s.claude}
 
 ## Codex
 
-Add to \`~/.codex/config.toml\`. Codex has no SessionEnd hook, so your latest session reports when you next launch Codex:
+Add to \`~/.codex/config.toml\`. Your latest session reports when you next start one:
 
 \`\`\`toml
 ${s.codex}
 \`\`\`
+
+Then run \`/hooks\` in Codex and trust the new hook; Codex skips it until you do. If you added the older \`hooks.session_start\` block, replace it: current Codex ignores it.
 
 ## opencode
 
