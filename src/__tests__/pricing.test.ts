@@ -237,16 +237,17 @@ describe('estimateCost', () => {
         expect(cost).toBeCloseTo(0.4 * 0.125 + 0.6 * 1.25, 6);
     });
 
-    it('pi source uses the same subset formula as codex', () => {
+    it('pi source is additive because its input excludes cache', () => {
+        // Shape of a real pi record: tiny input beside a large cache read.
         const t = {
-            input_tokens: 1_000_000,
-            output_tokens: 0,
-            cache_read_tokens: 1_000_000,
-            cache_creation_tokens: 0,
+            input_tokens: 2,
+            output_tokens: 250,
+            cache_read_tokens: 31_509,
+            cache_creation_tokens: 3465,
         };
-        expect(estimateCost('gpt-5', t, 'pi')).toBeCloseTo(
-            estimateCost('gpt-5', t, 'codex'),
-            8,
+        expect(estimateCost('claude-sonnet-5', t, 'pi')).toBeCloseTo(
+            (2 * 2 + 250 * 10 + 31_509 * 0.2 + 3465 * 2.5) / 1_000_000,
+            10,
         );
     });
 });

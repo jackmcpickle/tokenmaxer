@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import type { Profile } from '@/lib/aggregate';
+import { grandTotal, type Profile } from '@/lib/aggregate';
 import { countryName, flagEmoji } from '@/lib/countries';
 import { formatDate, formatTokens, formatUsd } from '@/lib/format';
 import { Button } from '@/pages/components/button';
@@ -244,13 +244,7 @@ export const ProfilePage: FC<{ base: string; profile: Profile }> = ({
                                                 <code>{b.model}</code>
                                             </td>
                                             <td className={num}>
-                                                {formatTokens(
-                                                    b.input_tokens +
-                                                        b.output_tokens +
-                                                        b.cache_read_tokens +
-                                                        b.cache_creation_tokens +
-                                                        b.reasoning_tokens,
-                                                )}
+                                                {formatTokens(grandTotal(b))}
                                             </td>
                                             <td className={num}>
                                                 {formatTokens(b.output_tokens)}

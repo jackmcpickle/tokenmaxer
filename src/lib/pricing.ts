@@ -1058,17 +1058,46 @@ export interface TokenCounts {
     cache_creation_tokens: number;
 }
 
-// Sources whose `input_tokens` already include the cache reads/writes
-// (Codex `last_token_usage` and pi report cumulative input): billing them
-// additively would double-charge, so cache tokens are carved out of input.
-const INPUT_INCLUDES_CACHE = new Set(['codex', 'pi']);
+// Codex `input_tokens` already include cached input (its `total_tokens` is
+// input + output). pi is deliberately absent: its adapters subtract cache
+// reads/writes from `input` before recording it, so its buckets are distinct.
+const INPUT_INCLUDES_CACHE = new Set(['codex']);
 
 /**
- * Estimated USD cost for one model's token counts. For sources where input
- * is a superset of the cache buckets, cached reads (clamped to input) and
- * cache writes (clamped to the remainder) are priced at their own rates and
- * only the rest at the input rate; other sources report distinct buckets
- * and are priced additively.
+ * Split input and cache into non-overlapping buckets. Where input is a
+ * superset of the cache buckets, reads are clamped to input and writes to the
+ * remainder, so the three buckets always add up to the reported input. Other
+ * sources already report distinct buckets and pass through unchanged.
+ */
+export function distinctInputBuckets(
+    t: Omit<TokenCounts, 'output_tokens'>,
+    source?: string,
+): Omit<TokenCounts, 'output_tokens'> {
+    const {
+        input_tokens: input,
+        cache_read_tokens: read,
+        cache_creation_tokens: write,
+    } = t;
+    if (source === undefined || !INPUT_INCLUDES_CACHE.has(source)) {
+        return {
+            input_tokens: input,
+            cache_read_tokens: read,
+            cache_creation_tokens: write,
+        };
+    }
+    const cacheRead = Math.min(read, input);
+    const cacheWrite = Math.min(write, input - cacheRead);
+    return {
+        input_tokens: input - cacheRead - cacheWrite,
+        cache_read_tokens: cacheRead,
+        cache_creation_tokens: cacheWrite,
+    };
+}
+
+/**
+ * Estimated USD cost for one model's raw (as reported) token counts. Each
+ * distinct bucket is priced at its own rate, so cached input is never also
+ * billed at the full input rate.
  */
 export function estimateCost(
     model: string,
@@ -1076,26 +1105,12 @@ export function estimateCost(
     source?: string,
 ): number {
     const p = priceFor(model);
-    if (source !== undefined && INPUT_INCLUDES_CACHE.has(source)) {
-        const cached = Math.min(t.cache_read_tokens, t.input_tokens);
-        const cacheWrite = Math.min(
-            t.cache_creation_tokens,
-            t.input_tokens - cached,
-        );
-        const nonCached = t.input_tokens - cached - cacheWrite;
-        return (
-            (nonCached * p.input +
-                cached * p.cacheRead +
-                cacheWrite * p.cacheWrite +
-                t.output_tokens * p.output) /
-            1_000_000
-        );
-    }
+    const d = distinctInputBuckets(t, source);
     return (
-        (t.input_tokens * p.input +
+        (d.input_tokens * p.input +
             t.output_tokens * p.output +
-            t.cache_read_tokens * p.cacheRead +
-            t.cache_creation_tokens * p.cacheWrite) /
+            d.cache_read_tokens * p.cacheRead +
+            d.cache_creation_tokens * p.cacheWrite) /
         1_000_000
     );
 }
