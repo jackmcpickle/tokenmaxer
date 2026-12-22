@@ -32,7 +32,10 @@ describe('claimSnippets', () => {
                 ],
             },
         });
-        expect(s.codex).toContain('tokenmaxer codex-sessionstart');
+        // Codex silently ignores snake_case events and un-nested handlers.
+        expect(s.codex).toContain(
+            '[[hooks.SessionStart]]\n\n[[hooks.SessionStart.hooks]]\ntype = "command"\ncommand = "tokenmaxer codex-sessionstart"',
+        );
         expect(JSON.parse(s.cursor)).toMatchObject({
             version: 1,
             hooks: { sessionStart: [{ command: 'tokenmaxer cursor-sync' }] },

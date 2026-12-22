@@ -28,7 +28,7 @@ describe('priceFor', () => {
         expect(priceFor('glm-5.3-flashx').input).toBe(0.37);
         expect(priceFor('deepseek-v4-pro').output).toBe(3.96);
         expect(priceFor('kimi-k3').cacheWrite).toBe(3);
-        expect(priceFor('gemini-4-argon').output).toBe(10);
+        expect(priceFor('gemini-4-argon')).toEqual(priceFor('gemini-4-carbon'));
     });
 
     it('prices the gpt-5.x family from the CodexBar tables', () => {
@@ -42,10 +42,10 @@ describe('priceFor', () => {
         expect(priceFor('gpt-5.5').output).toBe(30);
         expect(priceFor('gpt-5.5-pro').output).toBe(180);
         expect(priceFor('gpt-5.6-sol')).toEqual({
-            input: 4,
-            output: 20,
-            cacheRead: 0.4,
-            cacheWrite: 5,
+            input: 5,
+            output: 30,
+            cacheRead: 0.5,
+            cacheWrite: 6.25,
         });
         expect(priceFor('gpt-5.6-terra').cacheWrite).toBe(2.5);
         expect(priceFor('gpt-5.6-luna').input).toBe(0.2);
@@ -76,6 +76,34 @@ describe('priceFor', () => {
         // Older opus generations keep their original rates.
         expect(priceFor('claude-opus-4-20250514').output).toBe(75);
     });
+
+    // [model, input, output, cacheRead, cacheWrite] from the public price pages.
+    it.each([
+        ['claude-fable-5-2', 8, 40, 0.2, 10],
+        ['claude-mythos-5-2', 8, 40, 0.2, 10],
+        ['claude-opus-5-6', 4, 20, 0.2, 5],
+        ['claude-opus-5-6-fast', 8, 40, 0.4, 10],
+        ['claude-sonnet-5-6', 2, 10, 0.1, 2.5],
+        ['gpt-6.3-astra', 8, 40, 0.4, 10],
+        ['gpt-6.2-astra', 8, 40, 0.4, 10],
+        ['gpt-6.2-sol', 2, 10, 0.1, 2.5],
+        ['gpt-6.1-terra', 1, 5, 0.05, 1.25],
+        ['gpt-4o-mini', 0.15, 0.6, 0.075, 0.15],
+        ['gemini-4-carbon', 4, 20, 0.2, 4],
+        ['gemini-4-neon', 3, 15, 0.15, 3],
+        ['gemini-4-hydrogen', 1.5, 7.5, 0.075, 1.5],
+        ['gemini-helium', 1.5, 7.5, 0.075, 1.5],
+    ])(
+        'does not price %s as an older family member',
+        (model, input, output, cacheRead, cacheWrite) => {
+            expect(priceFor(model)).toEqual({
+                input,
+                output,
+                cacheRead,
+                cacheWrite,
+            });
+        },
+    );
 
     it('normalizes provider prefixes and date/version suffixes', () => {
         // OpenAI provider prefix + dashed date suffix.

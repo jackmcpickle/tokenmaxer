@@ -37,9 +37,11 @@ export function claimSnippets(
         2,
     );
     const codex =
-        '[[hooks.session_start]]\n' +
+        '[[hooks.SessionStart]]\n\n' +
+        '[[hooks.SessionStart.hooks]]\n' +
         'type = "command"\n' +
-        'command = "tokenmaxer codex-sessionstart"';
+        'command = "tokenmaxer codex-sessionstart"\n' +
+        'timeout = 30';
     const opencode =
         '# add to ~/.bashrc or ~/.zshrc\n' +
         'opencode() { command opencode "$@"; tokenmaxer opencode-sessionstart; }';
