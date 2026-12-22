@@ -163,7 +163,8 @@ export const StartSetup: FC<{
                     </div>
                     <p className={`${muted} mt-3 text-[13px]`}>
                         If auto-auth fails (Cursor not logged in on this
-                        machine), see the{' '}
+                        machine, or a newer macOS build that encrypts its
+                        login), run <code>cursor-agent login</code> or see the{' '}
                         <a href="https://github.com/jackmcpickle/tokenmaxer/tree/main/reporter">
                             reporter README
                         </a>{' '}

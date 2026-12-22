@@ -1,17 +1,10 @@
-import { homedir } from 'node:os';
-import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import { localDay } from '../lib/day';
 import { isGrokBotModel } from '../lib/grok-bot';
 import { asObject } from '../lib/parse-utils';
 import { accumulateModelUsage, usageFromFields } from '../lib/totals';
-import type {
-    JsonObject,
-    ReporterConfig,
-    ReporterRow,
-    ReporterTotals,
-} from '../lib/types';
+import type { JsonObject, ReporterRow, ReporterTotals } from '../lib/types';
 import { CURSOR_USAGE_FIELDS } from '../lib/usage-fields';
+import { cursorDashboardRequest } from './cursor-request';
 
 // Cursor serializes some token counts as strings; coerce the known fields to
 // numbers before the shared field mapping.
@@ -121,93 +114,6 @@ export function parseCursorEvents(events: unknown[]): CursorParsedRows {
     };
 }
 
-// Cursor stores its auth JWT in the app's global state SQLite DB.
-function cursorDbPaths(): string[] {
-    const home = homedir();
-    return [
-        join(
-            home,
-            'Library',
-            'Application Support',
-            'Cursor',
-            'User',
-            'globalStorage',
-            'state.vscdb',
-        ),
-        join(home, '.config', 'Cursor', 'User', 'globalStorage', 'state.vscdb'),
-        join(
-            process.env.APPDATA ?? join(home, 'AppData', 'Roaming'),
-            'Cursor',
-            'User',
-            'globalStorage',
-            'state.vscdb',
-        ),
-    ];
-}
-
-// Older Cursor builds store the value JSON-quoted; current builds store the raw JWT.
-function normalizeCursorToken(value: unknown): string | null {
-    let token = typeof value === 'string' ? value : null;
-    if (token?.startsWith('"')) {
-        try {
-            const parsed: unknown = JSON.parse(token);
-            token = typeof parsed === 'string' ? parsed : token;
-        } catch {
-            /* keep raw */
-        }
-    }
-    return typeof token === 'string' && token ? token : null;
-}
-
-function jwtSub(jwt: string): string | null {
-    try {
-        const segment = jwt.split('.')[1];
-        if (!segment) return null;
-        const payload: unknown = JSON.parse(
-            Buffer.from(segment, 'base64url').toString('utf8'),
-        );
-        // sub looks like "auth0|user_xxx"; the cookie wants the trailing id part.
-        const sub = String(asObject(payload).sub ?? '');
-        return sub.includes('|') ? (sub.split('|').pop() ?? null) : sub || null;
-    } catch {
-        return null;
-    }
-}
-
-// Read cursorAuth/accessToken from one state.vscdb and build the session cookie.
-// Cookie format is {userId}::{jwt}; userId comes from the JWT sub claim.
-function cursorTokenFromDb(path: string): string | null {
-    const db = new DatabaseSync(path, { readOnly: true });
-    try {
-        const row = db
-            .prepare(
-                "SELECT value FROM ItemTable WHERE key = 'cursorAuth/accessToken'",
-            )
-            .get() as { value?: unknown } | undefined;
-        const token = normalizeCursorToken(row?.value);
-        if (!token) return null;
-        const sub = jwtSub(token);
-        return sub ? `${sub}::${token}` : null;
-    } finally {
-        db.close();
-    }
-}
-
-// Try each known state.vscdb location; fall back to cfg.cursorCookie.
-export function cursorSessionToken(cfg: ReporterConfig): string | null {
-    for (const path of cursorDbPaths()) {
-        try {
-            const token = cursorTokenFromDb(path);
-            if (token) return token;
-        } catch {
-            /* try next path / fallback */
-        }
-    }
-    return typeof cfg.cursorCookie === 'string' && cfg.cursorCookie
-        ? cfg.cursorCookie
-        : null;
-}
-
 // The response reports how many events match the query; pagination trusts it
 // over per-page counts because the API can return short non-final pages.
 function cursorTotalCount(payload: JsonObject): number | null {
@@ -223,44 +129,25 @@ function cursorTotalCount(payload: JsonObject): number | null {
     return Number.isFinite(n) && n >= 0 ? Math.floor(n) : null;
 }
 
-// One page POST. Returns the parsed body, or null on any transport or HTTP
-// failure — a network-level rejection (DNS, connection refused) must take
-// the same abort path as an HTTP error, or the uncaught throw would ride
-// the hook-safe exit(0) and mask a lost sync as success.
+// One page of the legacy feed, or null on any transport or HTTP failure.
 async function cursorFetchPage(
     sessionToken: string,
     body: string,
 ): Promise<JsonObject | null> {
-    let res: Response;
-    try {
-        res = await fetch(
-            'https://cursor.com/api/dashboard/get-filtered-usage-events',
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Origin: 'https://cursor.com',
-                    Cookie: `WorkosCursorSessionToken=${encodeURIComponent(sessionToken)}`,
-                },
-                body,
-            },
-        );
-    } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
-        process.stderr.write(
-            `tokenmaxer: cursor usage fetch failed: ${message}\n`,
-        );
-        return null;
-    }
+    const res = await cursorDashboardRequest(
+        sessionToken,
+        'get-filtered-usage-events',
+        body,
+    );
     if (!res.ok) {
         process.stderr.write(
-            `tokenmaxer: cursor usage fetch failed (${res.status})\n`,
+            `tokenmaxer: cursor usage fetch failed${res.detail}\n`,
         );
         return null;
     }
-    const data: unknown = await res.json().catch(() => null);
-    return data === null ? null : asObject(data);
+    return res.data;
 }
+
 // Cursor serves usage events newest-first and treats `endDate` as inclusive,
 // so pagination anchors on time, not on an offset. Offset paging walks a list
 // that grows at the front: an event written mid-walk shifts every later page

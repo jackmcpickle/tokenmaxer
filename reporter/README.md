@@ -104,10 +104,24 @@ command: `cursor-sync` and `backfill cursor` cover both. Grok models used
 inside the editor (`grok-4.7-high`) stay under Cursor, as do cloud agents a bot
 launches, which Cursor bills as ordinary usage.
 
-## Cursor manual auth fallback
+## Cursor and The X Subscription
 
-`cursor-sync` normally reads your Cursor login from Cursor's local
-`state.vscdb`. If that fails (Cursor not logged in on this machine), copy the
-`WorkosCursorSessionToken` cookie from cursor.com (DevTools → Application →
-Cookies) into `~/.tokenmaxer/config.json` as `"cursorCookie"`. It is sent only
-to cursor.com and may occasionally need refreshing (unofficial endpoint).
+Cursor is now called Grok Build. Its usage comes from two cursor.com feeds:
+the original one, and the billing feed that accounts moved to The X
+Subscription use instead. `cursor-sync` reads both and counts the billing feed
+only from where the original one ends, so no plan is counted twice. The
+separate `grok` terminal app is not reported yet.
+
+## Cursor login
+
+`cursor-sync` uses the first login that works:
+
+1. the desktop app's, from its local `state.vscdb`. Newer macOS builds encrypt
+   it, and the reporter does not ask for the Keychain key;
+2. `cursor-agent`'s. Run `cursor-agent login` to create it. On macOS it is read
+   from the Keychain item `cursor-access-token`;
+3. a cookie you supply: copy `WorkosCursorSessionToken` from cursor.com
+   (DevTools → Application → Cookies) into `~/.tokenmaxer/config.json` as
+   `"cursorCookie"`. It needs refreshing when it expires.
+
+Whichever is used is sent only to cursor.com. These are unofficial endpoints.
