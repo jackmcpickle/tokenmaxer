@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.17](https://github.com/jackmcpickle/tokenmaxer/compare/v0.2.16...v0.2.17) (2026-12-22)
+
+### Bug Fixes
+
+* count cached and reasoning tokens once in totals ([#55](https://github.com/jackmcpickle/tokenmaxer/issues/55)) ([25494ed](https://github.com/jackmcpickle/tokenmaxer/commit/25494edf0e0f8aa590c8c10a5690c9978c30dcd3))
+* **reporter:** read Cursor usage after a move to The X Subscription ([#56](https://github.com/jackmcpickle/tokenmaxer/issues/56)) ([acbed12](https://github.com/jackmcpickle/tokenmaxer/commit/acbed12ac53cf970a3fe6522cc793e4bf03442de))
+
 ## [0.2.16](https://github.com/jackmcpickle/tokenmaxer/compare/v0.2.15...v0.2.16) (2026-12-22)
 
 ### Features
