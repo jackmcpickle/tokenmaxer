@@ -19,7 +19,7 @@ describe('reporter privacy guarantees', () => {
         for (const url of urls) {
             const ok =
                 url.includes('${cfg.apiBase}') ||
-                /['"]https:\/\/cursor\.com\//u.test(url);
+                /['"`]https:\/\/cursor\.com\//u.test(url);
             expect(ok).toBe(true);
         }
     });

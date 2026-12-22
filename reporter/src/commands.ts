@@ -10,11 +10,9 @@ import {
     codexDirs,
     seedCodexRolloutIndex,
 } from './agents/codex';
-import {
-    cursorFetchEvents,
-    cursorSessionToken,
-    parseCursorEvents,
-} from './agents/cursor';
+import { parseCursorEvents } from './agents/cursor';
+import { cursorLogin } from './agents/cursor-auth';
+import { cursorFetchUsage } from './agents/cursor-usage';
 import {
     collectOpencodeRows,
     reportOneOpencodeSession,
@@ -205,12 +203,14 @@ export async function cursorSync(
     cfg: ReporterConfig,
     opts: CursorSyncOpts = {},
 ): Promise<CursorSyncResult> {
-    const sessionToken = cursorSessionToken(cfg);
-    if (!sessionToken) {
+    const login = cursorLogin(cfg);
+    if (login.sessionToken === null) {
         process.stderr.write(
-            'tokenmaxer: Cursor not configured (no state.vscdb token or cursorCookie)\n',
+            `tokenmaxer: ${login.problem ?? 'Cursor not configured (no Cursor login or cursorCookie found)'}\n`,
         );
-        return { problems: 0, aborted: false };
+        // Never having used Cursor is fine; a login that stopped working is a
+        // lost sync and must not look like success.
+        return { problems: 0, aborted: login.problem !== null };
     }
     const since = opts.sinceMs ?? Date.now() - CATCHUP_DAYS * 86_400_000;
     // Floor to UTC day start: rows are whole-day sums and the server upsert
@@ -221,14 +221,14 @@ export async function cursorSync(
         d.getUTCMonth(),
         d.getUTCDate(),
     );
-    const events = await cursorFetchEvents(sessionToken, sinceMs);
-    if (events === null) {
+    const usage = await cursorFetchUsage(login.sessionToken, sinceMs);
+    if (usage === null) {
         process.stderr.write(
             'tokenmaxer: cursor sync aborted (fetch failed)\n',
         );
         return { problems: 0, aborted: true };
     }
-    const rows = parseCursorEvents(events);
+    const rows = parseCursorEvents(usage.events);
     // Grok Bot shares the feed but is its own source; each upload clears only
     // its own day sessions, so the two cannot overwrite each other.
     const cursor = await postSessions(cfg, 'cursor', rows.cursor, opts.post);
@@ -239,11 +239,15 @@ export async function cursorSync(
         opts.post,
     );
     process.stderr.write(
-        `tokenmaxer: cursor synced ${cursor.accepted} Cursor row(s) and ${grokBot.accepted} Grok Bot row(s) from ${events.length} event(s)\n`,
+        `tokenmaxer: cursor synced ${cursor.accepted} Cursor row(s) and ${grokBot.accepted} Grok Bot row(s) from ${usage.events.length} event(s)\n`,
     );
     return {
         problems:
-            cursor.rejected + cursor.failed + grokBot.rejected + grokBot.failed,
+            cursor.rejected +
+            cursor.failed +
+            grokBot.rejected +
+            grokBot.failed +
+            (usage.withheldDay ? 1 : 0),
         aborted: false,
     };
 }

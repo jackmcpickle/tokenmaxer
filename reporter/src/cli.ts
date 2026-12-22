@@ -78,8 +78,9 @@ const USER_COMMANDS: CommandDoc[] = [
         name: 'cursor-sync',
         rows: [['cursor-sync', 'sync recent Cursor dashboard usage']],
         details: [
-            'Reads your Cursor login from the local Cursor state database ' +
-                '(or the "cursorCookie" entry in config.json as a fallback), ' +
+            'Reads your Cursor (now Grok Build) login from the desktop app or ' +
+                '`cursor-agent` (or the "cursorCookie" entry in config.json ' +
+                'as a fallback), ' +
                 'fetches recent usage events from cursor.com, and uploads ' +
                 'them. Grok Bot turns arrive in the same feed and are ' +
                 'uploaded as their own source. The Cursor session token is ' +

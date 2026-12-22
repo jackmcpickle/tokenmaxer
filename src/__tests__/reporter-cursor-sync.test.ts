@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cursorSync } from '../../reporter/src/commands';
 
+// Keep the developer's own Cursor login out of the test.
+vi.mock('../../reporter/src/agents/cursor-auth', () => ({
+    cursorLogin: () => ({ sessionToken: 'user::jwt', problem: null }),
+}));
+
 // cursorSync posts one upload per source: Grok Bot turns share the Cursor
 // dashboard feed but are their own product, and each source's replace must
 // clear only its own day session.
@@ -19,6 +24,16 @@ describe('cursorSync source split', () => {
         vi.stubGlobal(
             'fetch',
             vi.fn((url: string, init: { body: string }) => {
+                if (url.includes('/v2/query-billing-items')) {
+                    return Promise.resolve({
+                        ok: true,
+                        json: () =>
+                            Promise.resolve({
+                                data: [],
+                                pagination: { hasMore: false },
+                            }),
+                    });
+                }
                 if (url.startsWith('https://cursor.com/')) {
                     return Promise.resolve({
                         ok: true,
@@ -47,9 +62,6 @@ describe('cursorSync source split', () => {
     const cfg = {
         apiBase: 'https://api.example',
         token: 'tt_test',
-        // Fallback for machines without a Cursor login; never leaves the
-        // stubbed fetch either way.
-        cursorCookie: 'user::jwt',
     };
 
     it('uploads Cursor and Grok Bot rows as separate sources', async () => {

@@ -171,7 +171,7 @@ Cursor doesn't expose token usage to hooks, so the reporter reads your own usage
 ${s.cursor}
 \`\`\`
 
-If auto-auth fails (Cursor not logged in on this machine), see the [reporter README](${REPO_URL}/tree/main/reporter) for the manual \`cursorCookie\` fallback.
+If auto-auth fails (Cursor not logged in on this machine, or a newer macOS build that encrypts its login), run \`cursor-agent login\` or see the [reporter README](${REPO_URL}/tree/main/reporter) for the manual \`cursorCookie\` fallback.
 
 ## Backfill past history (optional)
 
