@@ -20,7 +20,7 @@ const SUMMARY_HEADER = row([
     'Output',
     'Cache read',
     'Cache write',
-    'Reasoning',
+    'Reasoning (outside output)',
     'Sessions',
     'Est. cost',
 ]);
@@ -33,7 +33,7 @@ const MODEL_HEADER = row([
     'Output',
     'Cache read',
     'Cache write',
-    'Reasoning',
+    'Reasoning (outside output)',
     'Total',
     'Est. cost',
 ]);

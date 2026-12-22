@@ -40,12 +40,12 @@ describe('cache keys', () => {
     });
 
     it('profile key is lowercased', () => {
-        expect(profileCacheKey('Ada')).toBe('agg:profile:v3:ada');
+        expect(profileCacheKey('Ada')).toBe('agg:profile:v4:ada');
     });
 
     it('profile window key includes the window', () => {
         expect(profileWindowCacheKey('Ada', '7d', 20260807)).toBe(
-            'agg:profile7d:v3:ada:20260807',
+            'agg:profile7d:v4:ada:20260807',
         );
     });
 });

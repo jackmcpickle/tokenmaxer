@@ -31,7 +31,7 @@ export function leaderboardCacheKey(query: LeaderboardQuery): string {
 }
 
 export function profileCacheKey(username: string): string {
-    return `agg:profile:v3:${username.toLowerCase()}`;
+    return `agg:profile:v4:${username.toLowerCase()}`;
 }
 
 export function profileWindowCacheKey(
@@ -39,7 +39,7 @@ export function profileWindowCacheKey(
     window: TimeWindow,
     startDay: number,
 ): string {
-    return `agg:profile${window}:v3:${username.toLowerCase()}:${startDay}`;
+    return `agg:profile${window}:v4:${username.toLowerCase()}:${startDay}`;
 }
 
 /**
@@ -134,7 +134,7 @@ export function hackathonLeaderboardCacheKey(
     slug: string,
     metric: Metric,
 ): string {
-    return `agg:hack:v2:${slug.toLowerCase()}:${metric}`;
+    return `agg:hack:v3:${slug.toLowerCase()}:${metric}`;
 }
 
 /** Drop all cached metric variants for a hackathon after a membership/edit change. */

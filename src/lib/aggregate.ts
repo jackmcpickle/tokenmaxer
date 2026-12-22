@@ -3,14 +3,20 @@ import {
     familyOf,
     isSyntheticModel,
 } from '@/lib/model-family';
-import { estimateCost } from '@/lib/pricing';
+import { distinctInputBuckets, estimateCost } from '@/lib/pricing';
 import type { Metric, Source, TimeWindow } from '@/types';
 
+/**
+ * Folded totals. Buckets never overlap, so summing them counts each token once.
+ * Raw rows can overlap depending on source; `addRow` separates them.
+ */
 export interface Totals {
+    /** Uncached input only. */
     input_tokens: number;
     output_tokens: number;
     cache_read_tokens: number;
     cache_creation_tokens: number;
+    /** Only reasoning reported outside `output_tokens`. */
     reasoning_tokens: number;
     cost: number;
 }
@@ -70,12 +76,18 @@ function emptyTotals(): Totals {
     };
 }
 
+// Sources whose `output_tokens` already include `reasoning_tokens`.
+const OUTPUT_INCLUDES_REASONING = new Set(['codex', 'pi']);
+
 function addRow(t: Totals, r: GroupedRow): void {
-    t.input_tokens += r.input_tokens;
+    const buckets = distinctInputBuckets(r, r.source);
+    t.input_tokens += buckets.input_tokens;
     t.output_tokens += r.output_tokens;
-    t.cache_read_tokens += r.cache_read_tokens;
-    t.cache_creation_tokens += r.cache_creation_tokens;
-    t.reasoning_tokens += r.reasoning_tokens;
+    t.cache_read_tokens += buckets.cache_read_tokens;
+    t.cache_creation_tokens += buckets.cache_creation_tokens;
+    if (!OUTPUT_INCLUDES_REASONING.has(r.source)) {
+        t.reasoning_tokens += r.reasoning_tokens;
+    }
     t.cost += estimateCost(r.model, r, r.source);
 }
 

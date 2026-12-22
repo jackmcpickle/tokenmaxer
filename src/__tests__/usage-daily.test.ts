@@ -143,7 +143,8 @@ describe('daily rollup storage', () => {
         ).toEqual([{ day: 20261024 }]);
         await upsertSessions(db, 'ada', 'claude_code', [], 3, ['s1']);
         expectRollupMatchesRaw(sqlite);
-        expect((await getProfile(db, 'ada'))?.grand_total).toBe(28);
+        // Only the codex row remains: input 11 (cache included) + output 7.
+        expect((await getProfile(db, 'ada'))?.grand_total).toBe(18);
     });
 
     it('keeps Cursor and Grok Bot partitions consistent through reclassification', async () => {
@@ -301,7 +302,8 @@ describe('aggregate reads over daily rollups', () => {
         });
         const profile = await getProfile(db, 'ADA');
         expect(profile).toMatchObject({
-            grand_total: 56 + 117,
+            // Codex input (100) already holds its cache; output (7) its reasoning.
+            grand_total: 56 + 107,
             sessions: 3,
             rank: 2,
         });
@@ -331,6 +333,75 @@ describe('aggregate reads over daily rollups', () => {
                 .all()
                 .map((r) => r.model),
         );
+    });
+
+    it('counts overlapping codex and pi tokens once in totals, input and ranks', async () => {
+        const { db } = setup();
+        const codex = row({
+            model: 'gpt-5',
+            input_tokens: 1000,
+            cache_read_tokens: 900,
+            cache_creation_tokens: 0,
+            output_tokens: 50,
+            reasoning_tokens: 30,
+        });
+        const pi = row({
+            input_tokens: 2,
+            cache_read_tokens: 1000,
+            cache_creation_tokens: 100,
+            output_tokens: 40,
+            reasoning_tokens: 10,
+        });
+        const opencode = row({
+            input_tokens: 500,
+            cache_read_tokens: 300,
+            cache_creation_tokens: 200,
+            output_tokens: 90,
+            reasoning_tokens: 10,
+        });
+        await upsertSessions(db, 'ada', 'codex', [codex], 1);
+        await upsertSessions(db, 'bob', 'pi', [pi], 1);
+        await upsertSessions(db, 'cyd', 'opencode', [opencode], 1);
+
+        // Double-counting put codex first with 1980.
+        expect(await getLeaderboard(db, query)).toMatchObject([
+            { username: 'bob', grand_total: 1142, input_tokens: 2 },
+            { username: 'cyd', grand_total: 1100, reasoning_tokens: 10 },
+            {
+                username: 'ada',
+                grand_total: 1050,
+                input_tokens: 100,
+                cache_read_tokens: 900,
+                output_tokens: 50,
+                cost: estimateCost('gpt-5', codex, 'codex'),
+            },
+        ]);
+        expect(
+            (await getLeaderboard(db, { ...query, metric: 'input' })).map(
+                (e) => [e.username, e.input_tokens],
+            ),
+        ).toEqual([
+            ['cyd', 500],
+            ['ada', 100],
+            ['bob', 2],
+        ]);
+        const profile = await getProfile(db, 'ada');
+        expect(profile).toMatchObject({ grand_total: 1050, rank: 3 });
+        expect(profile?.breakdown.map(grandTotal)).toEqual([1050]);
+        expect(await getProfileWindowTotals(db, 'ada', 20261022)).toMatchObject(
+            { grand_total: 1050 },
+        );
+        expect(
+            await getHackathonLeaderboard(db, {
+                metric: 'total',
+                memberIds: ['ada', 'bob'],
+                startDay: 20261022,
+                endDay: 20261022,
+            }),
+        ).toMatchObject([
+            { username: 'bob', grand_total: 1142 },
+            { username: 'ada', grand_total: 1050 },
+        ]);
     });
 
     it('ranks ties, synthetic-only users and users without usage correctly', async () => {
