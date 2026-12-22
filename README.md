@@ -143,14 +143,19 @@ npm install -g tokenmaxer && \
 }
 ```
 
-**Codex** — add to `~/.codex/config.toml` (Codex has no SessionEnd hook, so the latest
-session reports on the next launch):
+**Codex** — add to `~/.codex/config.toml` (the latest session
+reports when you next start one):
 
 ```toml
-[[hooks.session_start]]
+[[hooks.SessionStart]]
+
+[[hooks.SessionStart.hooks]]
 type = "command"
 command = "tokenmaxer codex-sessionstart"
+timeout = 30
 ```
+
+Then run `/hooks` in Codex and trust the new hook; Codex skips it until you do. If you added the older `hooks.session_start` block, replace it: current Codex ignores it.
 
 **opencode** — opencode has no shell hooks, so add a wrapper to `~/.bashrc`/`~/.zshrc`
 that reports your latest sessions each time opencode exits:
