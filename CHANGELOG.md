@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.19](https://github.com/jackmcpickle/tokenmaxer/compare/v0.2.18...v0.2.19) (2026-12-23)
+
+### Bug Fixes
+
+* **reporter:** say when a backfill cannot see all history ([#58](https://github.com/jackmcpickle/tokenmaxer/issues/58)) ([5598486](https://github.com/jackmcpickle/tokenmaxer/commit/5598486a394794b480ef2bc0dacccf41e51ad17a))
+
 ## [0.2.18](https://github.com/jackmcpickle/tokenmaxer/compare/v0.2.17...v0.2.18) (2026-12-23)
 
 ### Features

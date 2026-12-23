@@ -1,6 +1,6 @@
 {
     "name": "tokenmaxer",
-    "version": "0.2.18",
+    "version": "0.2.19",
     "description": "Reporter for tokenmaxer.quest — uploads per-session token counts (model names, session ids, timestamps; never prompts or code) from Claude Code, Codex, opencode, pi, GitHub Copilot CLI and Cursor.",
     "keywords": [
         "claude-code",
