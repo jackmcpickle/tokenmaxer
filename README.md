@@ -190,6 +190,9 @@ tokenmaxer rotate                 # replace your token (needs the current one)
 tokenmaxer whoami                 # print the username for that token
 ```
 
+Claude Code deletes transcripts after 30 days by default, and deleted sessions can't be
+backfilled. To keep them longer, raise `cleanupPeriodDays` in `~/.claude/settings.json`.
+
 Backfill posts to a dedicated **`POST /api/history`** endpoint (Bearer auth) rather than
 `/api/ingest`. It's a separate route with its own rate-limit bucket and a larger
 per-request cap, so a big one-time upload doesn't eat into the live reporting budget.

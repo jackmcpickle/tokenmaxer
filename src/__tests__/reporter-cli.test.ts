@@ -499,6 +499,57 @@ describe('tokenmaxer CLI', () => {
         expect(sources.has('pi')).toBe(true);
     });
 
+    it('backfill notes Claude history that cleanup removed', () => {
+        writeConfig();
+        writeTranscript('.claude/projects/demo/sess-cli.jsonl', CLAUDE);
+        function stats(firstSessionDate: string): string {
+            return JSON.stringify({ firstSessionDate });
+        }
+        writeTranscript(
+            '.claude/stats-cache.json',
+            stats('2026-04-18T10:00:00Z'),
+        );
+        const gap = runCli(['backfill', 'claude', '--dry-run'], { home });
+        expect(gap.status).toBe(0);
+        expect(gap.stderr).toContain('first used on 2026-04-18');
+        expect(gap.stderr).toContain('only go back to 2026-07-18');
+        expect(parseDryRunPayloads(gap.stdout)).toHaveLength(1);
+
+        writeTranscript(
+            '.claude/stats-cache.json',
+            stats('2026-07-17T10:00:00Z'),
+        );
+        const whole = runCli(['backfill', 'claude', '--dry-run'], { home });
+        expect(whole.stderr).not.toContain('note:');
+
+        writeTranscript('.claude/stats-cache.json', 'not json');
+        const broken = runCli(['backfill', 'claude', '--dry-run'], { home });
+        expect(broken.status).toBe(0);
+        expect(broken.stderr).not.toContain('note:');
+    });
+
+    it('backfill notes when all Claude transcripts are gone', () => {
+        writeConfig();
+        writeTranscript(
+            '.claude/stats-cache.json',
+            JSON.stringify({ firstSessionDate: '2026-04-18T10:00:00Z' }),
+        );
+        const res = runCli(['backfill', 'claude', '--dry-run'], { home });
+        expect(res.stderr).toContain('no transcripts are left');
+    });
+
+    it('backfill says when the named tool has no usage', () => {
+        writeConfig();
+        const named = runCli(['backfill', 'opencode', '--dry-run'], { home });
+        expect(named.status).toBe(0);
+        expect(named.stderr).toContain(
+            'note: no opencode usage found on this machine',
+        );
+        writeTranscript('.pi/agent/sessions/proj/pi-cli.jsonl', PI);
+        const found = runCli(['backfill', 'pi', '--dry-run'], { home });
+        expect(found.stderr).not.toContain('note:');
+    });
+
     it('backfill claude --dry-run scopes to Claude only', () => {
         writeConfig();
         writeTranscript('.claude/projects/demo/sess-cli.jsonl', CLAUDE);

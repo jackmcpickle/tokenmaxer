@@ -19,6 +19,11 @@ import {
 } from './agents/opencode';
 import { piDirs } from './agents/pi';
 import { postSessions, readStdin } from './api';
+import {
+    claudeCleanupNote,
+    emptySourceNote,
+    printNote,
+} from './lib/backfill-notes';
 import { collectRowsFromJsonlDirs } from './lib/collect';
 import { CATCHUP_DAYS, HISTORY_CHUNK } from './lib/flags';
 import type {
@@ -304,6 +309,7 @@ export async function backfill(
             'Claude Code',
             collected.fileCount,
         );
+        printNote(claudeCleanupNote(collected.rows));
         total += r.accepted;
         problems += r.problems;
     }
@@ -366,6 +372,7 @@ export async function backfill(
         process.exitCode = 1;
         return;
     }
+    printNote(emptySourceNote(only, total));
     process.stderr.write(
         `tokenmaxer: backfill complete — ${total} row(s) total\n`,
     );

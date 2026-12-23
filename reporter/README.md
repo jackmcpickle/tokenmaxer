@@ -75,6 +75,9 @@ rows unless every known contribution was readable. Because the aggregated
 rows keep the same session ids, upgrading and re-running `tokenmaxer backfill
 claude` repairs any previously collided history in place.
 
+Claude Code deletes transcripts after 30 days by default, and deleted sessions can't be
+backfilled. To keep them longer, raise `cleanupPeriodDays` in `~/.claude/settings.json`.
+
 ## Codex counting
 
 Codex `token_count` events carry a per-turn delta and a cumulative counter,
