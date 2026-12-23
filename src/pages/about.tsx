@@ -22,21 +22,21 @@ export const About: FC<{ base: string }> = ({ base }) => (
                 For each coding session, tokenmaxer.quest stores only token
                 counts — input, output, cache read, cache write, and reasoning
                 tokens — broken down by model and by tool (Claude Code, Codex,
-                opencode or pi). That&apos;s it. No prompts, no code, no file
-                paths, no email, no IP beyond transient rate-limiting. The
-                leaderboard can rank by total tokens, input+output, output only,
-                or estimated cost. The rates behind that estimate are on the{' '}
-                <a href="/pricing">pricing</a> page.
+                opencode, pi or GitHub Copilot CLI). That&apos;s it. No prompts,
+                no code, no file paths, no email, no IP beyond transient
+                rate-limiting. The leaderboard can rank by total tokens,
+                input+output, output only, or estimated cost. The rates behind
+                that estimate are on the <a href="/pricing">pricing</a> page.
             </p>
 
             <h2>Where the numbers come from</h2>
             <p className="mb-4 text-muted">
-                Claude Code, Codex, opencode and pi each write local session
-                files. The reporter reads those files — the same ones community
-                tools like <code>ccusage</code> parse — sums the usage per
-                model, and posts the totals. Hook payloads themselves don&apos;t
-                contain token counts, so the reporter reads the session files
-                directly:
+                Claude Code, Codex, opencode, pi and Copilot CLI each write
+                local session files. The reporter reads those files — the same
+                ones community tools like <code>ccusage</code> parse — sums the
+                usage per model, and posts the totals. Hook payloads themselves
+                don&apos;t contain token counts, so the reporter reads the
+                session files directly:
             </p>
             <ul className="mb-6 list-disc space-y-2 pl-5 text-muted">
                 <li>
@@ -60,6 +60,13 @@ export const About: FC<{ base: string }> = ({ base }) => (
                     <strong className="text-text">pi:</strong>{' '}
                     <code>~/.pi/agent/sessions/**/*.jsonl</code> — the{' '}
                     <code>usage</code> on each assistant record (deduped by id).
+                </li>
+                <li>
+                    <strong className="text-text">GitHub Copilot CLI:</strong>{' '}
+                    <code>
+                        ~/.copilot/session-state/&lt;session&gt;/events.jsonl
+                    </code>{' '}
+                    — the usage record logged for each model call.
                 </li>
             </ul>
             <p className="mb-4 text-muted">

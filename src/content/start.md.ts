@@ -6,6 +6,7 @@ function snippets(base: string): {
     codex: string;
     opencode: string;
     pi: string;
+    copilot: string;
     cursor: string;
     agent: string;
 } {
@@ -52,6 +53,27 @@ function snippets(base: string): {
         '# add to ~/.bashrc or ~/.zshrc\n' +
         'pi() { command pi "$@"; tokenmaxer pi-sessionstart; }';
 
+    const copilot = JSON.stringify(
+        {
+            version: 1,
+            hooks: {
+                sessionStart: [
+                    {
+                        type: 'command',
+                        command: 'tokenmaxer copilot-sessionstart',
+                    },
+                ],
+                sessionEnd: [
+                    {
+                        type: 'command',
+                        command: 'tokenmaxer copilot-sessionend',
+                    },
+                ],
+            },
+        },
+        null,
+        2,
+    );
     const cursor = JSON.stringify(
         {
             version: 1,
@@ -74,13 +96,13 @@ function snippets(base: string): {
         base +
         '/start.md for the exact hook snippets, then:\n' +
         '1. Install the reporter: npm install -g tokenmaxer (a single zero-dependency script — review it first if you like).\n' +
-        '2. Detect which coding tools I use (Claude Code / Codex / opencode / pi / Cursor, which also covers Grok Bot) and configure the matching hooks from start.md.\n' +
+        '2. Detect which coding tools I use (Claude Code / Codex / opencode / pi / GitHub Copilot CLI / Cursor, which also covers Grok Bot) and configure the matching hooks from start.md.\n' +
         '3. Run `tokenmaxer backfill --dry-run` and show me a sample of what would be uploaded, then run `tokenmaxer backfill`.\n' +
         '4. Confirm my sessions appear at ' +
         base +
         '/u/YOUR_USERNAME';
 
-    return { setup, claude, codex, opencode, pi, cursor, agent };
+    return { setup, claude, codex, opencode, pi, copilot, cursor, agent };
 }
 
 export function startMarkdown(base: string): string {
@@ -163,6 +185,14 @@ Same idea for pi — add a wrapper function to your \`~/.bashrc\` or \`~/.zshrc\
 ${s.pi}
 \`\`\`
 
+## GitHub Copilot CLI
+
+Save as \`~/.copilot/hooks/tokenmaxer.json\` (create the folder if needed, or use \`$COPILOT_HOME/hooks/\` if you set that). This covers the \`copilot\` terminal CLI, not Copilot Chat in VS Code or other editors, which doesn't log complete token counts:
+
+\`\`\`json
+${s.copilot}
+\`\`\`
+
 ## Cursor
 
 Cursor doesn't expose token usage to hooks, so the reporter reads your own usage from Cursor's dashboard API using the Cursor login already on this machine. That login is sent **only to cursor.com** — it never reaches tokenmaxer servers, and only the resulting token counts are uploaded. The same sync picks up Grok Bot, which is billed through your Cursor account and reported as its own source. Add this to \`~/.cursor/hooks.json\` so every session triggers a sync:
@@ -175,7 +205,7 @@ If auto-auth fails (Cursor not logged in on this machine, or a newer macOS build
 
 ## Backfill past history (optional)
 
-The hooks only report new sessions. To include sessions from before you installed tokenmaxer.quest, run this once — it computes token-count summaries from your local Claude Code, Codex, opencode, pi, and Cursor (including Grok Bot) transcripts and uploads only those summaries (idempotent, so it's safe to re-run). Use \`--dry-run\` first to inspect the payload, and add \`claude\`, \`codex\`, \`opencode\`, \`pi\`, or \`cursor\` to limit it to one tool:
+The hooks only report new sessions. To include sessions from before you installed tokenmaxer.quest, run this once — it computes token-count summaries from your local Claude Code, Codex, opencode, pi, GitHub Copilot CLI, and Cursor (including Grok Bot) transcripts and uploads only those summaries (idempotent, so it's safe to re-run). Use \`--dry-run\` first to inspect the payload, and add \`claude\`, \`codex\`, \`opencode\`, \`pi\`, \`copilot\`, or \`cursor\` to limit it to one tool:
 
 \`\`\`shell
 tokenmaxer backfill --dry-run

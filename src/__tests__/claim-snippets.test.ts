@@ -36,6 +36,13 @@ describe('claimSnippets', () => {
         expect(s.codex).toContain(
             '[[hooks.SessionStart]]\n\n[[hooks.SessionStart.hooks]]\ntype = "command"\ncommand = "tokenmaxer codex-sessionstart"',
         );
+        expect(JSON.parse(s.copilot)).toMatchObject({
+            version: 1,
+            hooks: {
+                sessionStart: [{ command: 'tokenmaxer copilot-sessionstart' }],
+                sessionEnd: [{ command: 'tokenmaxer copilot-sessionend' }],
+            },
+        });
         expect(JSON.parse(s.cursor)).toMatchObject({
             version: 1,
             hooks: { sessionStart: [{ command: 'tokenmaxer cursor-sync' }] },

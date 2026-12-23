@@ -1030,6 +1030,8 @@ function normalizeModelId(model: string): string {
         const tail = m.slice(lastDot + 1);
         if (tail.startsWith('claude-')) m = tail;
     }
+    // GitHub Copilot writes Claude versions with a dot (claude-opus-4.8).
+    if (m.startsWith('claude-')) m = m.replaceAll('.', '-');
     m = m.replace(/-v\d+:\d+$/u, '');
     m = m.replace(/-\d{4}-\d{2}-\d{2}$/u, '');
     m = m.replace(/-\d{8}$/u, '');

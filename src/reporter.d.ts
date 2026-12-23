@@ -60,6 +60,10 @@ declare module '*/tokentally.mjs' {
         text: string,
         opts?: { sessionId?: string; fallbackStartedAt?: number },
     ): ParsedTranscript;
+    export function parseCopilotEvents(
+        text: string,
+        opts?: { sessionId?: string; fallbackStartedAt?: number },
+    ): ParsedTranscript;
     export interface CursorParsedRows {
         cursor: ReporterRow[];
         grokBot: ReporterRow[];
