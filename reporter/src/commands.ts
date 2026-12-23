@@ -10,6 +10,11 @@ import {
     codexDirs,
     seedCodexRolloutIndex,
 } from './agents/codex';
+import {
+    COPILOT_EVENTS_FILE,
+    copilotDirs,
+    onlyCopilotSessionLogs,
+} from './agents/copilot';
 import { parseCursorEvents } from './agents/cursor';
 import { cursorLogin } from './agents/cursor-auth';
 import { cursorFetchUsage } from './agents/cursor-usage';
@@ -184,6 +189,17 @@ export async function piCatchup(cfg: ReporterConfig): Promise<void> {
     );
 }
 
+export async function copilotCatchup(cfg: ReporterConfig): Promise<void> {
+    await catchupJsonlSource(
+        cfg,
+        'copilot',
+        copilotDirs(),
+        (n) => n === COPILOT_EVENTS_FILE,
+        'Copilot ',
+        onlyCopilotSessionLogs,
+    );
+}
+
 export async function reportOneOpencode(
     cfg: ReporterConfig,
     sessionArg: string | undefined,
@@ -342,6 +358,24 @@ export async function backfill(
             parseFile: (path) => parseFile(path, 'pi'),
         });
         const r = await backfillFiles(cfg, 'pi', rows, 'pi', files.length);
+        total += r.accepted;
+        problems += r.problems;
+    }
+    if (!only || only === 'copilot') {
+        const { files, rows } = collectRowsFromJsonlDirs({
+            dirs: copilotDirs(),
+            sinceMs: 0,
+            match: (n) => n === COPILOT_EVENTS_FILE,
+            parseFile: (path) => parseFile(path, 'copilot'),
+            prepareFiles: onlyCopilotSessionLogs,
+        });
+        const r = await backfillFiles(
+            cfg,
+            'copilot',
+            rows,
+            'Copilot',
+            files.length,
+        );
         total += r.accepted;
         problems += r.problems;
     }

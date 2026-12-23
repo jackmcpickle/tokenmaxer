@@ -12,6 +12,7 @@ export type Source =
     | 'codex'
     | 'opencode'
     | 'pi'
+    | 'copilot'
     | 'cursor'
     | 'grok_bot';
 
@@ -20,6 +21,7 @@ export const SOURCES: readonly Source[] = [
     'codex',
     'opencode',
     'pi',
+    'copilot',
     'cursor',
     'grok_bot',
 ] as const;
@@ -30,6 +32,7 @@ export function isSource(v: unknown): v is Source {
         v === 'codex' ||
         v === 'opencode' ||
         v === 'pi' ||
+        v === 'copilot' ||
         v === 'cursor' ||
         v === 'grok_bot'
     );

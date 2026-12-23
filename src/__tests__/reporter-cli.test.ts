@@ -122,6 +122,7 @@ function cliEnv(
         'XDG_DATA_HOME',
         'PI_CODING_AGENT_SESSION_DIR',
         'PI_AGENT_DIR',
+        'COPILOT_HOME',
     ]) {
         Reflect.deleteProperty(env, key);
     }
@@ -249,10 +250,12 @@ describe('tokenmaxer CLI', () => {
         'codex-sessionstart',
         'opencode-sessionstart',
         'pi-sessionstart',
+        'copilot-sessionstart',
         'claude-report',
         'codex-report',
         'opencode-report',
         'pi-report',
+        'copilot-report',
     ];
 
     it('help lists every documented command', () => {
@@ -268,6 +271,7 @@ describe('tokenmaxer CLI', () => {
         ['codex-sessionend', 'codex-sessionstart'],
         ['opencode-sessionend', 'opencode-sessionstart'],
         ['pi-sessionend', 'pi-sessionstart'],
+        ['copilot-sessionend', 'copilot-sessionstart'],
     ];
 
     it.each([

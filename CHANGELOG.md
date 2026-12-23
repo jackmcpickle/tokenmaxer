@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.18](https://github.com/jackmcpickle/tokenmaxer/compare/v0.2.17...v0.2.18) (2026-12-23)
+
+### Features
+
+* track GitHub Copilot CLI as its own source ([#57](https://github.com/jackmcpickle/tokenmaxer/issues/57)) ([7272607](https://github.com/jackmcpickle/tokenmaxer/commit/7272607b86076c9e395fd46768e760ea09b41b92))
+
+### Bug Fixes
+
+* explain failed sign-up verification and retry outages ([#59](https://github.com/jackmcpickle/tokenmaxer/issues/59)) ([c83aef5](https://github.com/jackmcpickle/tokenmaxer/commit/c83aef5289ff819f89e01a40c27accbd2f9eae73)), references [#42](https://github.com/jackmcpickle/tokenmaxer/issues/42)
+
 ## [0.2.17](https://github.com/jackmcpickle/tokenmaxer/compare/v0.2.16...v0.2.17) (2026-12-22)
 
 ### Bug Fixes

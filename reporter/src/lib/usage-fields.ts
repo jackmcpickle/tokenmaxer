@@ -27,6 +27,15 @@ export const PI_USAGE_FIELDS = {
     reasoning: ['reasoning', 'reasoning_tokens', 'reasoning_output_tokens'],
 } as const;
 
+// No reasoning field: Copilot counts it inside outputTokens, and the
+// leaderboard total adds the two together.
+export const COPILOT_USAGE_FIELDS = {
+    input: 'inputTokens',
+    output: 'outputTokens',
+    cache_read: 'cacheReadTokens',
+    cache_creation: 'cacheWriteTokens',
+} as const;
+
 export const CURSOR_USAGE_FIELDS = {
     input: 'inputTokens',
     output: 'outputTokens',

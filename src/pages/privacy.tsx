@@ -35,7 +35,8 @@ export const Privacy: FC<{ base: string }> = ({ base }) => (
                     </strong>{' '}
                     — input, output, cache read, cache write and reasoning
                     tokens, broken down by model and tool (Claude Code, Codex,
-                    opencode, pi, Cursor), plus the session id and timestamp.
+                    opencode, pi, GitHub Copilot CLI, Cursor), plus the session
+                    id and timestamp.
                 </li>
                 <li>
                     <strong className="text-text">Optional profile URL</strong>{' '}

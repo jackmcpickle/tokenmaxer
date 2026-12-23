@@ -9,6 +9,7 @@ const TABS: Array<{ id: string; label: string }> = [
     { id: 'codex', label: 'Codex' },
     { id: 'opencode', label: 'opencode' },
     { id: 'pi', label: 'pi' },
+    { id: 'copilot', label: 'GitHub Copilot' },
     { id: 'cursor', label: 'Cursor' },
 ];
 
@@ -140,6 +141,24 @@ export const StartSetup: FC<{
                 </div>
 
                 <div
+                    id="tab-copilot"
+                    className={`tab-panel${tab === 'copilot' ? '' : ' hidden'}`}
+                >
+                    <h2>GitHub Copilot CLI hooks</h2>
+                    <p className={muted}>
+                        Save as <code>~/.copilot/hooks/tokenmaxer.json</code>{' '}
+                        (create the folder if needed). This covers the{' '}
+                        <code>copilot</code> terminal CLI, not Copilot Chat in
+                        VS Code or other editors, which doesn&apos;t log
+                        complete token counts.
+                    </p>
+                    <div className={copyrow}>
+                        <pre id="r-copilot">{snippets.copilot}</pre>
+                        <CopyButton text={snippets.copilot} />
+                    </div>
+                </div>
+
+                <div
                     id="tab-cursor"
                     className={`tab-panel${tab === 'cursor' ? '' : ' hidden'}`}
                 >
@@ -177,12 +196,12 @@ export const StartSetup: FC<{
                     The hooks only report new sessions. To include sessions from
                     before you installed tokenmaxer.quest, run this once — it
                     computes token-count summaries from your local Claude Code,
-                    Codex, opencode, pi and Cursor transcripts and uploads only
-                    those summaries (idempotent, so it&apos;s safe to re-run).
-                    Use <code>--dry-run</code> first to inspect the payload, and
-                    add <code>claude</code>, <code>codex</code>,{' '}
-                    <code>opencode</code>, <code>pi</code> or{' '}
-                    <code>cursor</code> to limit it to one tool:
+                    Codex, opencode, pi, Copilot CLI and Cursor transcripts and
+                    uploads only those summaries (idempotent, so it&apos;s safe
+                    to re-run). Use <code>--dry-run</code> first to inspect the
+                    payload, and add <code>claude</code>, <code>codex</code>,{' '}
+                    <code>opencode</code>, <code>pi</code>, <code>copilot</code>{' '}
+                    or <code>cursor</code> to limit it to one tool:
                 </p>
                 <div className={copyrow}>
                     <pre id="r-backfill">tokenmaxer backfill</pre>
