@@ -21,6 +21,7 @@ const SOURCE_LABELS: Record<string, string> = {
     codex: 'Codex',
     opencode: 'opencode',
     pi: 'pi',
+    copilot: 'GitHub Copilot',
     cursor: 'Cursor',
     grok_bot: 'Grok Bot',
 };

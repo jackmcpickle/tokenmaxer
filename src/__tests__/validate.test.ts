@@ -68,6 +68,7 @@ describe('parseIngestBody', () => {
             'codex',
             'opencode',
             'pi',
+            'copilot',
             'cursor',
             'grok_bot',
         ]) {

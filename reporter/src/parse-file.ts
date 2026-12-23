@@ -5,6 +5,7 @@ import {
     codexParentLastKeysFor,
     parseCodexRollout,
 } from './agents/codex';
+import { copilotSessionIdFromPath, parseCopilotEvents } from './agents/copilot';
 import { parsePiRollout } from './agents/pi';
 import { toRows } from './lib/rows';
 import type { ParsedTranscript, ReporterRow } from './lib/types';
@@ -26,6 +27,11 @@ export function parseFile(path: string, source: string): ReporterRow[] {
         });
     } else if (source === 'pi')
         parsed = parsePiRollout(text, { fallbackStartedAt });
+    else if (source === 'copilot')
+        parsed = parseCopilotEvents(text, {
+            sessionId: copilotSessionIdFromPath(path),
+            fallbackStartedAt,
+        });
     else parsed = parseClaudeTranscript(text, { fallbackStartedAt });
     return toRows(parsed, path);
 }

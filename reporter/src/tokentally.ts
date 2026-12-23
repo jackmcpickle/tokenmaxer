@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // tokenmaxer reporter — TypeScript modules bundled to a zero-dependency .mjs.
 //
-// Reads Claude Code / Codex session transcripts, sums token usage per model, and
+// Reads local coding-agent session transcripts, sums token usage per model, and
 // POSTs cumulative per-session totals to the tokenmaxer.quest API. Reporting is
 // idempotent (keyed by session id), so running it on SessionStart and SessionEnd
 // can never double-count.
@@ -20,6 +20,7 @@ import { invokedDirectlyAs, main } from './cli';
 
 export { parseClaudeTranscript } from './agents/claude';
 export { codexForkResolverFor, parseCodexRollout } from './agents/codex';
+export { parseCopilotEvents } from './agents/copilot';
 export { cursorFetchEvents, parseCursorEvents } from './agents/cursor';
 export { isGrokBotModel } from './lib/grok-bot';
 export { collectOpencodeRows, parseOpencodeMessages } from './agents/opencode';

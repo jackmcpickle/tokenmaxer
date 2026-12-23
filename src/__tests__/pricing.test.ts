@@ -252,6 +252,19 @@ describe('estimateCost', () => {
     });
 });
 
+describe('GitHub Copilot model ids', () => {
+    it('prices dotted Claude versions like the dashed ids', () => {
+        for (const [dotted, dashed] of [
+            ['claude-opus-4.8', 'claude-opus-4-8'],
+            ['claude-haiku-4.5', 'claude-haiku-4-5'],
+            ['claude-sonnet-5.5', 'claude-sonnet-5-5'],
+        ] as const) {
+            expect(priceFor(dotted)).toEqual(priceFor(dashed));
+        }
+        expect(priceFor('claude-opus-4.8').output).toBe(25);
+    });
+});
+
 describe('Grok Bot pricing', () => {
     it('pins grok-bot-* ids to the generic fallback, not xAI editor rates', () => {
         const fallback = priceFor('some-unknown-model');

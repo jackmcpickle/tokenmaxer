@@ -1,7 +1,7 @@
 # tokenmaxer
 
 Reporter for [tokenmaxer.quest](https://tokenmaxer.quest) — a public leaderboard of
-tokens burned with Claude Code, Codex, opencode, pi, Cursor and Grok Bot.
+tokens burned with Claude Code, Codex, opencode, pi, GitHub Copilot CLI, Cursor and Grok Bot.
 
 A single zero-dependency Node script (`tokentally.mjs`, esbuild-bundled from
 strict TypeScript modules under `src/`). It parses your local session
@@ -42,8 +42,9 @@ tokenmaxer claude-sessionstart|claude-sessionend
 tokenmaxer codex-sessionstart
 tokenmaxer opencode-sessionstart
 tokenmaxer pi-sessionstart
+tokenmaxer copilot-sessionstart
 tokenmaxer cursor-sync
-tokenmaxer backfill [claude|codex|opencode|pi|cursor] [--dry-run]
+tokenmaxer backfill [claude|codex|opencode|pi|copilot|cursor] [--dry-run]
 tokenmaxer set-profile-url <https-url> [--dry-run]
 tokenmaxer set-profile-url --clear [--dry-run]
 tokenmaxer rotate [--dry-run]
@@ -92,6 +93,24 @@ rather than double-counting replayed parent history.
 Corrected sessions still report zero-total rows for models whose usage was
 all replay, so re-running `tokenmaxer backfill codex` overwrites any rows
 that older reporter versions inflated.
+
+## GitHub Copilot CLI
+
+Reads `~/.copilot/session-state/<session>/events.jsonl` (or the same path under
+`COPILOT_HOME`). Current CLIs log a `session.usage_record` for every model call,
+subagents included. Versions without those records only write totals on
+`session.shutdown`, after the sessionEnd hook, so their last session reports on
+the next launch.
+
+- Copilot counts cached tokens inside input; the reporter subtracts them so
+  they aren't counted twice.
+- `/fork` copies the parent's log into the new session. Usage from before the
+  fork is reported by the parent only.
+- Older CLIs restart shutdown totals on resume, later ones accumulate them. A
+  total that went down is treated as a restart. If a resumed run on such a CLI
+  exceeds the previous one on every count, it is under-counted.
+- Only the terminal CLI is covered. Copilot Chat in VS Code doesn't log
+  complete token counts.
 
 ## Grok Bot
 

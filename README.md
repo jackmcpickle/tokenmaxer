@@ -1,7 +1,7 @@
 # tokenmaxer.quest
 
 A public leaderboard of the tokens AI builders burn with **Claude Code**, **Codex**,
-**opencode**, **pi**, **Cursor** and **Grok Bot**. Pick a username, paste a couple of snippets, and your coding
+**opencode**, **pi**, **GitHub Copilot CLI**, **Cursor** and **Grok Bot**. Pick a username, paste a couple of snippets, and your coding
 sessions self-report their token usage to the board. No email, no PII — just token
 counts.
 
@@ -28,6 +28,8 @@ sending them.
   on each assistant message
 - **pi** — `~/.pi/agent/sessions/**/*.jsonl` → `usage` on each assistant record
   (deduped by `id`, since pi stores a branching tree)
+- **GitHub Copilot CLI** — `~/.copilot/session-state/<session>/events.jsonl` → `session.usage_record`
+  per model call (older CLIs: totals on `session.shutdown`)
 - **Cursor** — dashboard API fetch via local auth (reporter calls `cursor-sync`)
 - **Grok Bot** — same Cursor dashboard fetch; its `grok-bot-*` rows are stored as their own source
 
@@ -37,7 +39,7 @@ calendar days (`today` is your local date; `7d` is that date plus the six
 before it), so a long-running session contributes to every day it touched
 instead of booking its lifetime total to the day it opened.
 
-Reporting fires on Claude Code / Codex **SessionStart** / **SessionEnd** hooks (no cron,
+Reporting fires on Claude Code / Codex / Copilot CLI **SessionStart** / **SessionEnd** hooks (no cron,
 no daemon). opencode and pi have no shell hooks, so a small **shell wrapper function**
 runs the reporter each time they exit. Each row is scoped to one user, tool, session,
 model, and day, and re-reporting a session **replaces** every row it owns rather than
@@ -77,7 +79,7 @@ reporter/src/        # reporter modules (strict TS; esbuild → tokentally.mjs f
 | GET    | `/api/u/:username`  | —      | profile totals + breakdown                                             |
 | GET    | `/api/health`       | —      | `{name, version}`                                                      |
 
-`window` ∈ `today|7d|30d|all`, `metric` ∈ `total|input|output|cached|cost`, `source` ∈ `claude_code|codex|opencode|pi|cursor|grok_bot`.
+`window` ∈ `today|7d|30d|all`, `metric` ∈ `total|input|output|cached|cost`, `source` ∈ `claude_code|codex|opencode|pi|copilot|cursor|grok_bot`.
 
 ## Agent-readable pages
 
@@ -170,6 +172,22 @@ opencode() { command opencode "$@"; tokenmaxer opencode-sessionstart; }
 pi() { command pi "$@"; tokenmaxer pi-sessionstart; }
 ```
 
+**GitHub Copilot CLI** — save as `~/.copilot/hooks/tokenmaxer.json`:
+
+```json
+{
+    "version": 1,
+    "hooks": {
+        "sessionStart": [
+            { "type": "command", "command": "tokenmaxer copilot-sessionstart" }
+        ],
+        "sessionEnd": [
+            { "type": "command", "command": "tokenmaxer copilot-sessionend" }
+        ]
+    }
+}
+```
+
 The token lives only in `~/.tokenmaxer/config.json`, never in shared settings files.
 (Legacy `~/.tokentally/config.json` and `TOKENTALLY_*` env vars still work as fallbacks.)
 
@@ -178,12 +196,12 @@ The token lives only in `~/.tokenmaxer/config.json`, never in shared settings fi
 The hooks only report sessions going forward (`SessionStart` catch-up scans the last
 `TOKENMAXER_DAYS`, default 3). To load everything you ran _before_ installing tokenmaxer,
 run the one-time backfill — it computes token-count summaries from all local
-Claude Code / Codex / opencode / pi / Cursor transcripts and uploads only those summaries:
+Claude Code / Codex / opencode / pi / Copilot CLI / Cursor transcripts and uploads only those summaries:
 
 ```sh
 tokenmaxer backfill --dry-run    # print payloads, send nothing
 tokenmaxer backfill              # all tools
-tokenmaxer backfill claude      # Claude Code only (same for codex|opencode|pi|cursor)
+tokenmaxer backfill claude      # Claude Code only (same for codex|opencode|pi|copilot|cursor)
 tokenmaxer set-profile-url https://github.com/YOU   # optional public link on /u/YOU
 tokenmaxer set-profile-url --clear
 tokenmaxer rotate                 # replace your token (needs the current one)

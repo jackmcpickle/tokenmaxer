@@ -194,6 +194,12 @@ export const Footprint: FC<FootprintProps> = (p) => (
                         pi
                     </option>
                     <option
+                        value="copilot"
+                        selected={p.source === 'copilot'}
+                    >
+                        GitHub Copilot
+                    </option>
+                    <option
                         value="cursor"
                         selected={p.source === 'cursor'}
                     >

@@ -5,6 +5,7 @@ import {
     claudeCatchup,
     claudeSessionEnd,
     codexCatchup,
+    copilotCatchup,
     cursorSyncCommand,
     opencodeCatchup,
     piCatchup,
@@ -56,7 +57,7 @@ const USER_COMMANDS: CommandDoc[] = [
         name: 'backfill',
         rows: [
             [
-                'backfill [claude|codex|opencode|pi|cursor]',
+                'backfill [claude|codex|opencode|pi|copilot|cursor]',
                 'one-time: upload ALL past history (optionally scoped to one source)',
             ],
         ],
@@ -217,6 +218,21 @@ const HOOK_COMMANDS: CommandDoc[] = [
         needsToken: true,
     },
     {
+        name: 'copilot-sessionstart',
+        aliases: ['copilot-sessionend'],
+        rows: [
+            ['copilot-sessionstart', 'catch up recent Copilot CLI sessions'],
+        ],
+        details: [
+            'Scans local GitHub Copilot CLI session logs (~/.copilot, or ' +
+                'COPILOT_HOME when set) and uploads per-session totals for ' +
+                'any that changed recently. copilot-sessionend is an alias.',
+            CATCHUP_WINDOW,
+            HOOK_NOTE,
+        ],
+        needsToken: true,
+    },
+    {
         name: 'claude-report',
         rows: [
             ['claude-report <path>', 'parse and report one Claude transcript'],
@@ -258,6 +274,21 @@ const HOOK_COMMANDS: CommandDoc[] = [
         rows: [['pi-report <path>', 'parse and report one pi session file']],
         details: [
             'Parses one pi session file and reports its session totals.',
+            HOOK_NOTE,
+        ],
+        needsToken: true,
+    },
+    {
+        name: 'copilot-report',
+        rows: [
+            [
+                'copilot-report <path>',
+                'parse and report one Copilot CLI events.jsonl',
+            ],
+        ],
+        details: [
+            'Parses one Copilot CLI events.jsonl and reports its session ' +
+                'totals.',
             HOOK_NOTE,
         ],
         needsToken: true,
@@ -429,6 +460,14 @@ function handleInfoCommands(argv: string[]): boolean {
     return false;
 }
 
+// `<tool>-report <path>` commands and the source each one uploads as.
+const REPORT_SOURCES = new Map<string | undefined, string>([
+    ['claude-report', 'claude_code'],
+    ['codex-report', 'codex'],
+    ['pi-report', 'pi'],
+    ['copilot-report', 'copilot'],
+]);
+
 export async function main(): Promise<void> {
     const cmd = process.argv[2];
     if (handleInfoCommands(process.argv.slice(2))) return;
@@ -438,6 +477,11 @@ export async function main(): Promise<void> {
         return;
     }
     const cfg = loadConfig();
+    const reportSource = REPORT_SOURCES.get(cmd);
+    if (reportSource) {
+        await reportOne(cfg, process.argv[3], reportSource);
+        return;
+    }
     switch (cmd) {
         case 'claude-sessionend':
             await claudeSessionEnd(cfg);
@@ -457,29 +501,25 @@ export async function main(): Promise<void> {
         case 'pi-sessionend':
             await piCatchup(cfg);
             break;
-        case 'claude-report':
-            await reportOne(cfg, process.argv[3], 'claude_code');
-            break;
-        case 'codex-report':
-            await reportOne(cfg, process.argv[3], 'codex');
+        case 'copilot-sessionstart':
+        case 'copilot-sessionend':
+            await copilotCatchup(cfg);
             break;
         case 'opencode-report':
             await reportOneOpencode(cfg, process.argv[3]);
-            break;
-        case 'pi-report':
-            await reportOne(cfg, process.argv[3], 'pi');
             break;
         case 'cursor-sync':
             await cursorSyncCommand(cfg);
             break;
         case 'backfill': {
-            // Optional scope: `backfill claude|codex|opencode|pi|cursor`.
+            // Optional scope: `backfill claude|codex|opencode|pi|copilot|cursor`.
             const scope = process.argv[3];
             const only = [
                 'claude',
                 'codex',
                 'opencode',
                 'pi',
+                'copilot',
                 'cursor',
             ].includes(scope ?? '')
                 ? scope
@@ -489,7 +529,7 @@ export async function main(): Promise<void> {
         }
         default:
             process.stderr.write(
-                'usage: tokenmaxer <claude-sessionend|claude-sessionstart|codex-sessionstart|opencode-sessionstart|pi-sessionstart|claude-report <path>|codex-report <path>|opencode-report <sessionID>|pi-report <path>|cursor-sync|backfill [claude|codex|opencode|pi|cursor]|set-profile-url (<https-url>|--clear)|rotate|whoami|version> [--dry-run]\n',
+                'usage: tokenmaxer <claude-sessionend|claude-sessionstart|codex-sessionstart|opencode-sessionstart|pi-sessionstart|copilot-sessionstart|claude-report <path>|codex-report <path>|opencode-report <sessionID>|pi-report <path>|copilot-report <path>|cursor-sync|backfill [claude|codex|opencode|pi|copilot|cursor]|set-profile-url (<https-url>|--clear)|rotate|whoami|version> [--dry-run]\n',
             );
     }
 }
