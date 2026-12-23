@@ -201,4 +201,86 @@ describe('POST /api/register', () => {
         expect(await res.json()).toEqual({ error: 'invite required' });
         expect(state.users).toHaveLength(0);
     });
+
+    describe('when verification fails', () => {
+        const calls: Array<Record<string, unknown>> = [];
+
+        function siteverifyAnswers(...answers: Array<object | Error>): void {
+            calls.length = 0;
+            vi.stubGlobal(
+                'fetch',
+                vi.fn(async (_input: unknown, init: { body: string }) => {
+                    calls.push(JSON.parse(init.body));
+                    const answer = answers[calls.length - 1];
+                    if (answer === undefined || answer instanceof Error) {
+                        throw answer ?? new Error('unexpected call');
+                    }
+                    return Response.json(answer);
+                }),
+            );
+        }
+
+        async function claim(): Promise<{ status: number; error?: string }> {
+            const res = await register({
+                username: 'heidi',
+                turnstileToken: 'secret-token',
+            });
+            const { error } = await res.json<{ error?: string }>();
+            return { status: res.status, error };
+        }
+
+        it('logs the reason without the token, and says what to do', async () => {
+            const warn = vi.spyOn(console, 'warn').mockReturnValue();
+            siteverifyAnswers({
+                success: false,
+                'error-codes': ['timeout-or-duplicate'],
+            });
+            const res = await claim();
+            expect(res.status).toBe(403);
+            expect(res.error).toContain('expired');
+            expect(res.error).toContain('claim again');
+            expect(calls).toHaveLength(1);
+            expect(warn.mock.calls).toEqual([
+                ['turnstile rejected: timeout-or-duplicate'],
+            ]);
+            expect(state.users).toHaveLength(0);
+            warn.mockRestore();
+        });
+
+        it('rejects an invalid token without retrying', async () => {
+            const warn = vi.spyOn(console, 'warn').mockReturnValue();
+            siteverifyAnswers({
+                success: false,
+                'error-codes': ['invalid-input-response'],
+            });
+            const res = await claim();
+            expect(res.status).toBe(403);
+            expect(res.error).toContain('Verification failed');
+            expect(calls).toHaveLength(1);
+            warn.mockRestore();
+        });
+
+        it.each([
+            ['a network error', new Error('down')],
+            [
+                'an internal error',
+                { success: false, 'error-codes': ['internal-error'] },
+            ],
+        ])('retries once after %s', async (_name, first) => {
+            siteverifyAnswers(first, { success: true });
+            expect((await claim()).status).toBe(201);
+            expect(calls).toHaveLength(2);
+            expect(calls[0]?.idempotency_key).toBeTruthy();
+            expect(calls[1]).toEqual(calls[0]);
+        });
+
+        it('fails closed with a 503 when Cloudflare stays unreachable', async () => {
+            const warn = vi.spyOn(console, 'warn').mockReturnValue();
+            siteverifyAnswers(new Error('down'), new Error('down'));
+            const res = await claim();
+            expect(res.status).toBe(503);
+            expect(state.users).toHaveLength(0);
+            warn.mockRestore();
+        });
+    });
 });
